@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>전태현 | 도시공학과 포트폴리오 & 공간데이터 아카이브</title>
+
+  <!-- Pretendard (Korean) & JetBrains Mono (Code/Metrics) -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Pretendard Variable"', 'Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            canvas: '#F8FAFC',
+            ink: '#0F172A',
+            accent: '#0D9488',
+            accentDark: '#0F766E',
+            borderMuted: '#E2E8F0',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Smooth scrolling & base typography */
+    html {
+      scroll-behavior: smooth;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+
+    /* Subtle topographic contour + architectural grid background for Hero */
+    .hero-topo-bg {
+      background-color: #FFFFFF;
+      background-image:
+        radial-gradient(circle at 85% 15%, rgba(13, 148, 136, 0.06) 0%, transparent 45%),
+        url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23E2E8F0' stroke-width='0.7'%3E%3Cpath d='M0 60h120M60 0v120' stroke-opacity='0.55'/%3E%3Cpath d='M10 10c25 15 45-10 70 10s30 40 40 20' stroke='%230D9488' stroke-opacity='0.14'/%3E%3Cpath d='M-10 45c30 20 55-5 85 15s35 35 50 15' stroke='%230D9488' stroke-opacity='0.12'/%3E%3Cpath d='M0 95c35-15 65 15 95-5s25-20 35-10' stroke='%230D9488' stroke-opacity='0.10'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* Line clamping utility */
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* Dedicated Print CSS for Crisp Submission PDF Export */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 14mm 12mm;
+      }
+
+      body {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        font-size: 11px !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .print-only {
+        display: block !important;
+      }
+
+      .hero-topo-bg {
+        background-image: none !important;
+        border-bottom: 2px solid #0F172A !important;
+        padding-top: 0 !important;
+        padding-bottom: 16px !important;
+      }
+
+      .print-card {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        box-shadow: none !important;
+        border: 1px solid #CBD5E1 !important;
+        margin-bottom: 10px !important;
+      }
+
+      .print-section {
+        break-inside: avoid-page;
+      }
+
+      /* Expand grid to clean 1 or 2 column layout for print */
+      #projects-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px !important;
+      }
+
+      a[href]:after {
+        content: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink antialiased selection:bg-teal-100 selection:text-teal-900">
+
+  <!-- Toast Notification Container (Replaces alert/confirm) -->
+  <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="no-print sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-borderMuted">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Mark -->
+      <a href="#" class="flex items-center gap-2.5 group shrink-0">
+        <span class="w-8 h-8 rounded-lg bg-ink text-white flex items-center justify-center font-mono text-xs font-semibold group-hover:bg-accent transition-colors">
+          JT
+        </span>
+        <div class="leading-tight">
+          <div class="font-mono text-xs sm:text-sm font-semibold tracking-tight text-ink">
+            JEON TAEHYEON <span class="text-accent">·</span> URBAN ARCHIVE
+          </div>
+          <div class="hidden sm:block text-[11px] text-slate-500">충북대학교 도시공학과 포트폴리오</div>
+        </div>
+      </a>
+
+      <!-- Dual-Mode Toggle Pill (Archive vs Submission) -->
+      <div class="flex items-center bg-slate-100 p-1 rounded-full border border-slate-200" role="group" aria-label="포트폴리오 보기 모드">
+        <button
+          id="mode-archive-btn"
+          onclick="setAppMode('archive')"
+          class="px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer"
+        >
+          전체 아카이브
+        </button>
+        <button
+          id="mode-submission-btn"
+          onclick="setAppMode('submission')"
+          class="px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1 cursor-pointer"
+        >
+          <span>★</span>
+          <span>제출용 핵심</span>
+        </button>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          onclick="openManageModal()"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium transition-colors cursor-pointer"
+          title="새 프로젝트 추가 및 JSON 데이터 관리"
+        >
+          <svg class="w-3.5 h-3.5 text-accent" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          <span class="hidden md:inline">프로젝트 추가</span>
+        </button>
+
+        <button
+          onclick="handlePrintPDF()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-ink hover:bg-accent text-white text-xs font-semibold transition-colors shadow-sm cursor-pointer"
+          title="현재 화면을 제출용 PDF로 인쇄/저장"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+          </svg>
+          <span class="hidden sm:inline">PDF 제출용 저장</span>
+          <span class="sm:hidden">PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Submission Mode Contextual Banner -->
+  <div id="submission-banner" class="hidden no-print bg-teal-50 border-b border-teal-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-teal-900">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-accent text-white font-bold text-[11px]">★</span>
+        <span>
+          <strong>제출용 핵심 모드</strong> 활성화 중 — 별표(★)로 선택한 대표 프로젝트만 표시되며, 우측 상단 <strong>[PDF 제출용 저장]</strong>을 누르면 현재 목록이 깔끔한 이력서·포트폴리오 PDF로 출력됩니다.
+        </span>
+      </div>
+      <button onclick="setAppMode('archive')" class="text-teal-700 hover:text-teal-950 font-semibold underline underline-offset-2 shrink-0 self-start sm:self-auto cursor-pointer">
+        전체 목록에서 별표 수정하기 →
+      </button>
+    </div>
+  </div>
+
+  <!-- Hero & Summary Section -->
+  <section class="hero-topo-bg border-b border-borderMuted">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Left: Identity & Positioning -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-medium">
+            <span class="w-2 h-2 rounded-full bg-accent"></span>
+            <span>충북대학교 도시공학과 · 공공 교통계획 &amp; 공간데이터 분석</span>
+          </div>
+
+          <div>
+            <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink">
+              전태현 <span class="font-mono text-lg sm:text-xl font-normal text-slate-400 ml-1">Jeon Taehyeon</span>
+            </h1>
+            <p class="mt-3 text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl">
+              “공간데이터 분석과 현장 실측을 기반으로, 더 안전하고 효율적인 도시·교통 인프라를 설계합니다.”
+            </p>
+          </div>
+
+          <!-- Live KPI Stats Strip -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+            <div class="bg-white/90 border border-borderMuted rounded-xl p-3.5 shadow-2xs">
+              <div class="text-[11px] font-medium text-slate-500">총 아카이브</div>
+              <div class="mt-1 flex items-baseline gap-1">
+                <span id="stat-total" class="font-mono text-2xl font-bold text-ink">13</span>
+                <span class="text-xs text-slate-500">건</span>
+              </div>
+            </div>
+            <div class="bg-white/90 border border-borderMuted rounded-xl p-3.5 shadow-2xs">
+              <div class="text-[11px] font-medium text-slate-500">핵심 제출작 (★)</div>
+              <div class="mt-1 flex items-baseline gap-1">
+                <span id="stat-featured" class="font-mono text-2xl font-bold text-accent">4</span>
+                <span class="text-xs text-slate-500">건</span>
+              </div>
+            </div>
+            <div class="bg-white/90 border border-borderMuted rounded-xl p-3.5 shadow-2xs">
+              <div class="text-[11px] font-medium text-slate-500">보유 기술 스택</div>
+              <div class="mt-1 flex items-baseline gap-1">
+                <span class="font-mono text-2xl font-bold text-ink">16</span>
+                <span class="text-xs text-slate-500">종</span>
+              </div>
+            </div>
+            <div class="bg-white/90 border border-borderMuted rounded-xl p-3.5 shadow-2xs">
+              <div class="text-[11px] font-medium text-slate-500">대외활동·봉사</div>
+              <div class="mt-1 flex items-baseline gap-1">
+                <span class="font-mono text-2xl font-bold text-ink">182</span>
+                <span class="text-xs text-slate-500">시간+</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Compact 4-Track Tech Stack Card -->
+        <div class="lg:col-span-5 bg-white border border-borderMuted rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-3.5">
+            <h2 class="text-xs font-mono font-semibold uppercase tracking-wider text-slate-500">Technical Stack</h2>
+            <span class="text-[11px] text-accent font-medium">GIS · Data · Design</span>
+          </div>
+          <div class="space-y-3">
+            <!-- Track 1 -->
+            <div>
+              <div class="text-[11px] font-semibold text-slate-700 mb-1.5">GIS &amp; 공간 모델링</div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-100 font-mono text-[11px]">QGIS</span>
+                <span class="px-2 py-0.5 rounded-md bg-slate-50 text-slate-700 border border-slate-200 font-mono text-[11px]">GRASS GIS</span>
+                <span class="px-2 py-0.5 rounded-md bg-slate-50 text-slate-700 border border-slate-200 font-mono text-[11px]">SAGA</span>
+                <span class="px-2 py-0.5 rounded-md bg-slate-50 text-slate-700 border border-slate-200 font-mono text-[11px]">NextGIS MOLUSCE</span>
+                <span class="px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-100 font-mono text-[11px]">AequilibraE</span>
+              </div>
+            </div>
+            <!-- Track 2 -->
+            <div>
+              <div class="text-[11px] font-semibold text-slate-700 mb-1.5">데이터 분석 &amp; 웹 배포</div>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-100 font-mono text-[11px]">Python</span>
+                <span class="px-2 py-0.5 rounded-md bg-slate-50 text-slate-700 border border-slate-200 font-mono text-[11px]">pandas</span>
+                <span class="px-2 py-0.5 rounded-md bg-slate-50 text-slate-700 border border-slate-200 font-mono text-[11px]">matplotlib</span>
+                <span class="px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-100 font-mono text-[11px]">Streamlit</span>
+                <span class="px-2 py-0.5 rounded-md bg-slate-50 text-slate-700 border border-slate-200 font-mono text-[11px]">Flask</span>
+              </div>
+            </div>
+            <!-- Track 3 & 4 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 border-t border-slate-100">
+              <div>
+                <div class="text-[11px] font-semibold text-slate-700 mb-1.5">설계 &amp; 시각화</div>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md bg-slate-50 text-slate-700 border border-slate-200 font-mono text-[11px]">AutoCAD</span>
+                  <span class="px-2 py-0.5 rounded-md bg-slate-50 text-slate-700 border border-slate-200 font-mono text-[11px]">Illustrator</span>
+                  <span class="px-2 py-0.5 rounded-md bg-slate-50 text-slate-700 border border-slate-200 font-mono text-[11px]">Canva</span>
+                </div>
+              </div>
+              <div>
+                <div class="text-[11px] font-semibold text-slate-700 mb-1.5">문서 &amp; 행정</div>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md bg-slate-50 text-slate-700 border border-slate-200 font-mono text-[11px]">Excel</span>
+                  <span class="px-2 py-0.5 rounded-md bg-slate-50 text-slate-700 border border-slate-200 font-mono text-[11px]">Word</span>
+                  <span class="px-2 py-0.5 rounded-md bg-slate-50 text-slate-700 border border-slate-200 font-mono text-[11px]">한글(HWP)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-14">
+
+    <!-- 1. Interactive Project Archive Section -->
+    <section id="projects-section">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="font-mono text-xs font-semibold text-accent uppercase tracking-wider">Project Archive</span>
+          <h2 id="archive-heading" class="text-2xl font-bold text-ink mt-1">프로젝트 아카이브</h2>
+          <p id="archive-subheading" class="text-sm text-slate-500 mt-1">
+            카드를 클릭해 상세 분석 내용을 확인하고, 별표(★)를 눌러 제출용 포트폴리오에 포함할 프로젝트를 선별할 수 있습니다.
+          </p>
+        </div>
+        <div class="text-xs font-mono text-slate-500 no-print">
+          표시 중: <strong id="visible-count" class="text-ink">13</strong>개 프로젝트
+        </div>
+      </div>
+
+      <!-- Filter, Search & View Controls Bar -->
+      <div id="filter-controls" class="no-print bg-white border border-borderMuted rounded-2xl p-3.5 mb-6 shadow-2xs space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <!-- Category Filter Tabs -->
+          <div class="flex flex-wrap items-center gap-1.5" id="category-tabs">
+            <button onclick="setCategory('전체')" data-cat="전체" class="cat-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer">전체</button>
+            <button onclick="setCategory('교통·공간데이터')" data-cat="교통·공간데이터" class="cat-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer">교통·공간데이터</button>
+            <button onclick="setCategory('도시계획·설계')" data-cat="도시계획·설계" class="cat-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer">도시계획·설계</button>
+            <button onclick="setCategory('방재·환경·인프라')" data-cat="방재·환경·인프라" class="cat-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer">방재·환경·인프라</button>
+          </div>
+
+          <!-- Search, Year & View Switcher -->
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+            <!-- Search Input -->
+            <div class="relative flex-1 sm:w-60">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+              </svg>
+              <input
+                id="search-input"
+                type="text"
+                placeholder="제목, QGIS, DRT, Streamlit 검색..."
+                oninput="handleSearch(this.value)"
+                class="w-full pl-9 pr-3 py-1.5 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-accent focus:ring-2 focus:ring-teal-500/15"
+              />
+            </div>
+
+            <!-- Year Filter -->
+            <select
+              id="year-filter"
+              onchange="setYearFilter(this.value)"
+              class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-700 focus:outline-none focus:border-accent cursor-pointer"
+            >
+              <option value="전체">전체 연도</option>
+              <option value="2026">2026년</option>
+              <option value="2025">2025년</option>
+            </select>
+
+            <!-- View Switcher (Grid vs Table) -->
+            <div class="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200 shrink-0">
+              <button
+                id="view-grid-btn"
+                onclick="setViewType('grid')"
+                class="px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer"
+                title="카드형 보기"
+              >
+                카드형
+              </button>
+              <button
+                id="view-table-btn"
+                onclick="setViewType('table')"
+                class="px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer"
+                title="표형 아카이브 리스트 보기"
+              >
+                표형
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Projects Grid Container -->
+      <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Rendered dynamically by JS -->
+      </div>
+
+      <!-- Projects Table Container (Hidden by default) -->
+      <div id="projects-table-wrap" class="hidden bg-white border border-borderMuted rounded-2xl overflow-hidden shadow-2xs">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-borderMuted text-[11px] font-mono uppercase text-slate-500">
+                <th class="py-3 px-4 w-12 text-center">핵심</th>
+                <th class="py-3 px-4 w-28">기간</th>
+                <th class="py-3 px-4 w-36">분야</th>
+                <th class="py-3 px-4">프로젝트명 &amp; 요약</th>
+                <th class="py-3 px-4 w-48">활용 기술</th>
+                <th class="py-3 px-4 w-24 text-right">상세</th>
+              </tr>
+            </thead>
+            <tbody id="projects-table-body" class="divide-y divide-slate-100 text-xs">
+              <!-- Rendered dynamically by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden bg-white border border-dashed border-slate-300 rounded-2xl py-14 px-6 text-center">
+        <p class="text-sm font-semibold text-slate-700">조건에 맞는 프로젝트가 없습니다.</p>
+        <p class="text-xs text-slate-500 mt-1">검색어나 필터를 초기화하거나 전체 아카이브 모드로 전환해 보세요.</p>
+        <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 transition-colors cursor-pointer">
+          필터 초기화
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. Streamlit Live Apps Hub Section -->
+    <section id="streamlit-hub" class="print-section">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
+        <div>
+          <span class="font-mono text-xs font-semibold text-accent uppercase tracking-wider">Interactive Web Apps</span>
+          <h2 class="text-xl font-bold text-ink mt-1">Streamlit 인터랙티브 대시보드 허브</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Streamlit Cloud에 배포한 <code class="font-mono text-[11px] bg-slate-100 px-1.5 py-0.5 rounded">*.streamlit.app</code> 주소를 입력하면 포트폴리오 내에서 바로 미리보기하거나 새 탭으로 열 수 있습니다.
+          </p>
+        </div>
+      </div>
+
+      <div id="streamlit-cards-container" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- 3. Governance, Awards & Experience Timeline Section -->
+    <section id="experience-section" class="print-section">
+      <div class="mb-6">
+        <span class="font-mono text-xs font-semibold text-accent uppercase tracking-wider">Governance · Awards · Experience</span>
+        <h2 class="text-xl font-bold text-ink mt-1">대외활동 · 수상 · 실무 이력</h2>
+      </div>
+
+      <div class="bg-white border border-borderMuted rounded-2xl p-6 shadow-2xs">
+        <ol class="relative border-l-2 border-slate-200 ml-2 space-y-6">
+          <!-- Item 1 -->
+          <li class="pl-6 relative">
+            <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-accent border-4 border-white shadow-xs"></span>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <h3 class="text-sm sm:text-base font-bold text-ink">2045 청주시 시민계획단 <span class="text-accent font-semibold">(스마트시티·AI 시티 분과 기록 팀장)</span></h3>
+              <span class="font-mono text-xs text-slate-500 shrink-0">2026.08 – 2026.12</span>
+            </div>
+            <p class="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              분과 회의 내용 종합 및 AI·스마트 도시 정책 제안서 작성 주도. 청주시민 201 정책토론회(주제: 안전한 보행환경, 2026.10.14) 참석 및 시민 의견 수렴.
+            </p>
+          </li>
+
+          <!-- Item 2 -->
+          <li class="pl-6 relative">
+            <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-amber-500 border-4 border-white shadow-xs"></span>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <h3 class="text-sm sm:text-base font-bold text-ink">제16회 2030 건설리더스캠프 <span class="text-amber-600 font-semibold">특별상 수상</span></h3>
+              <span class="font-mono text-xs text-slate-500 shrink-0">2026.08</span>
+            </div>
+            <p class="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              도시·건설 현안 문제 정의 및 AI 활용 기획 역량을 입증하여 특별상 수상.
+            </p>
+          </li>
+
+          <!-- Item 3 -->
+          <li class="pl-6 relative">
+            <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-slate-700 border-4 border-white shadow-xs"></span>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <h3 class="text-sm sm:text-base font-bold text-ink">주거환경 개선 봉사동아리 '위더스(WITH:US)' <span class="text-slate-600 font-semibold">임원·기획부</span></h3>
+              <span class="font-mono text-xs text-slate-500 shrink-0">2026.02 – 2026.12</span>
+            </div>
+            <p class="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Be Happy WITH:US(다행복) 농촌 취약계층 도배·장판 교체 월간 봉사 기획 및 현장 진행 (누적 봉사시간 <strong>182시간</strong>).
+            </p>
+          </li>
+
+          <!-- Item 4 -->
+          <li class="pl-6 relative">
+            <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-slate-400 border-4 border-white shadow-xs"></span>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <h3 class="text-sm sm:text-base font-bold text-ink">대학 행정 보조 근로</h3>
+              <span class="font-mono text-xs text-slate-500 shrink-0">~ 2026.12</span>
+            </div>
+            <p class="mt-1.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+              공문서 분류, Excel 기반 데이터 정리 및 출결 대장 운영 등 정확한 행정 실무 수행.
+            </p>
+          </li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-borderMuted bg-white mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div>
+        <div class="font-mono text-sm font-bold text-ink">JEON TAEHYEON · URBAN ENGINEERING PORTFOLIO</div>
+        <p class="text-xs text-slate-500 mt-1">충북대학교 도시공학과 · GitHub Pages &amp; Streamlit 기반 포트폴리오 아카이브</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+        <a href="mailto:your-email@example.com" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-teal-50 hover:text-accent border border-slate-200 transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+          </svg>
+          <span>Email (수정 필요)</span>
+        </a>
+        <a href="https://github.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-teal-50 hover:text-accent border border-slate-200 transition-colors">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+          </svg>
+          <span>GitHub</span>
+        </a>
+        <a href="https://streamlit.io/cloud" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 hover:bg-teal-50 hover:text-accent border border-slate-200 transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+          </svg>
+          <span>Streamlit Cloud</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: Project Detail Modal (Engineering Structured Report View)    -->
+  <!-- ===================================================================== -->
+  <div id="detail-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4" onclick="closeDetailModal(event)">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200" onclick="event.stopPropagation()">
+      <!-- Modal Header -->
+      <div class="sticky top-0 bg-white/95 backdrop-blur-sm border-b border-slate-100 px-6 py-4 flex items-start justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <span id="modal-category" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-800 border border-teal-100"></span>
+            <span id="modal-period" class="font-mono text-xs text-slate-500"></span>
+            <span id="modal-role" class="text-xs text-slate-500"></span>
+          </div>
+          <h3 id="modal-title" class="text-lg sm:text-xl font-bold text-ink leading-snug"></h3>
+        </div>
+        <button onclick="closeDetailModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer" aria-label="닫기">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="px-6 py-5 space-y-5">
+        <!-- Tags -->
+        <div id="modal-tags" class="flex flex-wrap gap-1.5"></div>
+
+        <!-- Structured Engineering Sections -->
+        <div class="space-y-4">
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80">
+            <h4 class="text-xs font-mono font-semibold text-accent uppercase tracking-wider mb-1.5">01. 문제 정의 (Problem)</h4>
+            <p id="modal-problem" class="text-sm text-slate-700 leading-relaxed"></p>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80">
+            <h4 class="text-xs font-mono font-semibold text-accent uppercase tracking-wider mb-1.5">02. 분석 및 수행 방법 (Methodology)</h4>
+            <p id="modal-methodology" class="text-sm text-slate-700 leading-relaxed"></p>
+          </div>
+
+          <div class="bg-teal-50/60 rounded-xl p-4 border border-teal-200/70">
+            <h4 class="text-xs font-mono font-semibold text-teal-800 uppercase tracking-wider mb-1.5">03. 주요 결과 및 정책적 시사점 (Outcome &amp; Insights)</h4>
+            <p id="modal-outcome" class="text-sm text-slate-800 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- External Links Slot -->
+        <div class="pt-2 border-t border-slate-100">
+          <h4 class="text-xs font-semibold text-slate-500 mb-2.5">연동 링크 (Streamlit · GitHub · 보고서 PDF)</h4>
+          <div id="modal-links" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+        <button id="modal-star-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer"></button>
+        <button onclick="closeDetailModal()" class="px-4 py-1.5 rounded-lg bg-ink text-white text-xs font-semibold hover:bg-slate-800 transition-colors cursor-pointer">
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: Archive Management Modal (+ Add Project & Export JSON)       -->
+  <!-- ===================================================================== -->
+  <div id="manage-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4" onclick="closeManageModal(event)">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200" onclick="event.stopPropagation()">
+      <div class="sticky top-0 bg-white/95 backdrop-blur-sm border-b border-slate-100 px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-ink">프로젝트 아카이브 관리</h3>
+          <p class="text-xs text-slate-500 mt-0.5">새 프로젝트를 추가하면 브라우저에 즉시 반영되며, JSON을 복사해 GitHub Pages 코드에 영구 반영할 수 있습니다.</p>
+        </div>
+        <button onclick="closeManageModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="add-project-form" onsubmit="handleAddProject(event)" class="px-6 py-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">프로젝트 제목 *</label>
+            <input name="title" required placeholder="예: 청주시 보행환경 안전도 공간분석" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-accent" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">분야 *</label>
+            <select name="category" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:border-accent">
+              <option value="교통·공간데이터">교통·공간데이터</option>
+              <option value="도시계획·설계">도시계획·설계</option>
+              <option value="방재·환경·인프라">방재·환경·인프라</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">기간 *</label>
+            <input name="period" required placeholder="예: 2026.12" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-accent" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">구분 / 역할</label>
+            <input name="role" placeholder="예: 개인 프로젝트 / 팀장" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-accent" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">기술 태그 (쉼표로 구분)</label>
+            <input name="tags" placeholder="예: QGIS, Python, Streamlit" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-accent" />
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">한눈에 보는 요약 (2줄 내외) *</label>
+            <textarea name="summary" required rows="2" placeholder="카드에 표시될 핵심 요약을 입력하세요." class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-accent"></textarea>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">1. 문제 정의 (Problem)</label>
+            <textarea name="problem" rows="2" placeholder="해결하고자 한 도시·교통 문제를 작성하세요." class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-accent"></textarea>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">2. 분석 및 수행 방법 (Methodology)</label>
+            <textarea name="methodology" rows="2" placeholder="활용 데이터, GIS 기법, 모델링 절차를 작성하세요." class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-accent"></textarea>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">3. 주요 결과 및 정책적 시사점 (Outcome)</label>
+            <textarea name="outcome" rows="2" placeholder="도출된 정량 결과 및 정책 제언을 작성하세요." class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-accent"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Streamlit 앱 URL (선택)</label>
+            <input name="streamlitUrl" type="url" placeholder="https://xxx.streamlit.app" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-accent" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">GitHub / PDF URL (선택)</label>
+            <input name="githubUrl" type="url" placeholder="https://github.com/..." class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-accent" />
+          </div>
+
+          <div class="sm:col-span-2 flex items-center gap-2 pt-1">
+            <input id="form-featured" name="featured" type="checkbox" class="w-4 h-4 accent-teal-600 rounded cursor-pointer" />
+            <label for="form-featured" class="text-xs font-medium text-slate-700 cursor-pointer">제출용 핵심 프로젝트(★)로 바로 지정</label>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="copyProjectsJSON()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer">
+              전체 데이터(JSON) 복사
+            </button>
+            <button type="button" id="reset-data-btn" onclick="handleResetData()" class="px-3 py-2 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold transition-colors cursor-pointer">
+              초기 데이터로 복원
+            </button>
+          </div>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-accent hover:bg-accentDark text-white text-xs font-semibold transition-colors shadow-xs cursor-pointer">
+            + 아카이브에 추가
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT: Data, State, Rendering, Filtering, Modals & LocalStorage  -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * INITIAL_PROJECTS
+     * GitHub Pages 배포 시 새 프로젝트를 영구 반영하려면,
+     * 우측 상단 [+ 프로젝트 추가] -> [전체 데이터(JSON) 복사] 후 아래 배열을 교체하세요.
+     */
+    const INITIAL_PROJECTS = [
+      {
+        id: "proj-01",
+        title: "청주시 대중교통 취약지 공간분석 및 DRT 도입 모델링",
+        category: "교통·공간데이터",
+        period: "2026.12",
+        year: "2026",
+        role: "도시모델링 프로젝트",
+        featured: true,
+        isStreamlit: false,
+        tags: ["QGIS", "AequilibraE", "Python", "DRT"],
+        summary: "2024년 인구 데이터 기반 500m 격자·400m 버스정류장 버퍼 분석과 QGIS AequilibraE 중력모형 보정을 통해 청주시 대중교통 취약지 대상 DRT·PM·행복택시 대안을 도출한 공간모델링 프로젝트.",
+        problem: "청주시 외곽 및 일부 도심 지역에서 시내버스 접근성 격차가 발생하고 있으며, 기존 고정 노선버스만으로는 저수요·취약 지역의 이동권을 효율적으로 보장하기 어려운 한계가 존재합니다.",
+        methodology: "2024년 인구 데이터를 바탕으로 500m 격자 인구 중심점을 생성하고 400m 버스정류장 버퍼 및 보행 네트워크, O-D 테이블을 구축했습니다. QGIS AequilibraE 플러그인으로 중력모형(EXPO/Beta)을 구축하고 Centroid Connector 5 보정 및 Correlation·MAE·RMSE 지표를 통해 모형 적합도를 검증했습니다.",
+        outcome: "취약지 유형별로 수요응답형 교통(DRT), 퍼스널 모빌리티(PM), 행복택시 등 맞춤형 대안을 제시하고, 2021년 충북연구원 선행연구와 비교하여 데이터 기반 교통복지 정책의 실효성을 입증했습니다.",
+        streamlitUrl: "",
+        githubUrl: "",
+        pdfUrl: ""
+      },
+      {
+        id: "proj-02",
+        title: "'넥스트 루트(Next Route)' — AI 기반 선제적 대중교통 행정 제안",
+        category: "교통·공간데이터",
+        period: "2026.09",
+        year: "2026",
+        role: "2026 도시·지역혁신 산업박람회 공모전 (Team 선로)",
+        featured: true,
+        isStreamlit: false,
+        tags: ["AI 도시행정", "교통계획", "GIS"],
+        summary: "청주시 대중교통 사각지대 및 수요 변화에 선제적으로 대응하는 AI 기반 공공 교통행정 혁신 모델 제안서.",
+        problem: "민원 접수 이후에야 노선을 조정하는 사후 대응식 대중교통 행정은 도시 개발 및 인구 이동 속도를 따라가지 못해 시민 불편과 행정 비효율을 초래합니다.",
+        methodology: "청주시 공간·교통 데이터를 기반으로 수요 변화를 사전 예측하고, 노선 개편 및 DRT 배차 의사결정을 지원하는 AI 기반 선제적 행정 프로세스('Next Route')를 설계했습니다.",
+        outcome: "데이터 기반의 선제적 대중교통 거버넌스 모델을 구체화하여 지자체 교통 행정의 디지털 전환 및 시민 체감형 서비스 개선 방안을 제시했습니다.",
+        streamlitUrl: "",
+        githubUrl: "",
+        pdfUrl: ""
+      },
+      {
+        id: "proj-03",
+        title: "실시간 대전 시내버스 위치·혼잡도 & 서울시 인구밀도 시각화 웹앱",
+        category: "교통·공간데이터",
+        period: "2025.12–2026.01",
+        year: "2026",
+        role: "개인 프로젝트",
+        featured: true,
+        isStreamlit: true,
+        tags: ["Python", "Streamlit", "pandas", "데이터 시각화"],
+        summary: "Python과 Streamlit을 활용해 대전광역시 시내버스 실시간 위치·혼잡도 및 서울시 자치구별 인구밀도를 인터랙티브하게 시각화하고 웹으로 배포한 프로젝트.",
+        problem: "정적인 표나 PDF 지도로는 실시간으로 변하는 대중교통 혼잡도와 도시 인구 분포를 직관적으로 탐색·비교하기 어렵습니다.",
+        methodology: "공공데이터 API와 공간 데이터를 Python(pandas)으로 전처리하고, Streamlit 대시보드 프레임워크를 활용해 사용자가 노선·자치구를 직접 필터링하며 지도와 차트를 조작할 수 있는 웹앱을 구현했습니다.",
+        outcome: "비전문가도 웹 브라우저에서 실시간 교통·인구 현황을 한눈에 파악할 수 있는 인터랙티브 도구를 완성했으며, 아래 Streamlit 허브에서 바로 실행 및 연동이 가능합니다.",
+        streamlitUrl: "",
+        githubUrl: "",
+        pdfUrl: ""
+      },
+      {
+        id: "proj-04",
+        title: "행정중심복합도시 4-2생활권 특별계획구역 마스터플랜",
+        category: "도시계획·설계",
+        period: "2026.08–12",
+        year: "2026",
+        role: "도시설계스튜디오 (6조)",
+        featured: true,
+        isStreamlit: false,
+        tags: ["AutoCAD", "Illustrator", "QGIS", "도시설계"],
+        summary: "행정중심복합도시 4-2생활권의 공간적 잠재력을 분석하고 토지이용·동선·오픈스페이스를 통합한 특별계획구역 마스터플랜 설계.",
+        problem: "신도시 특별계획구역은 주변 생활권과의 유기적 연계, 보행 친화적 동선 확보, 그리고 자족 기능과 녹지 축의 조화로운 배치가 핵심 과제입니다.",
+        methodology: "QGIS로 대상지 지형과 주변 토지이용을 분석한 뒤, AutoCAD로 도로·블록·건축 배치 도면을 작성하고 Adobe Illustrator로 마스터플랜 및 다이어그램을 시각화했습니다.",
+        outcome: "토지이용·교통 동선·오픈스페이스가 유기적으로 결합된 종합 마스터플랜을 완성하여 공간 설계 및 도면 표현 역량을 체계화했습니다.",
+        streamlitUrl: "",
+        githubUrl: "",
+        pdfUrl: ""
+      },
+      {
+        id: "proj-05",
+        title: "스마트 도로 교통인프라 주요 교차로 현장 실측 조사",
+        category: "교통·공간데이터",
+        period: "2026.11–12",
+        year: "2026",
+        role: "스마트 도로 교통인프라",
+        featured: false,
+        isStreamlit: false,
+        tags: ["현장 실측", "도로 기하구조", "교통인프라"],
+        summary: "충대사거리(측대 실측값 0.20m/20cm 포함) 및 개신오거리의 차로 폭원·기하구조를 직접 실측하고 도로 설계 기준과 비교·진단한 현장 보고서.",
+        problem: "도면이나 위성사진만으로는 실제 교차로의 세부 기하구조와 보행·차량 간 안전 저해 요소를 정확히 진단하기 어렵습니다.",
+        methodology: "청주시 주요 혼잡 교차로인 충대사거리와 개신오거리를 직접 방문하여 차로 폭원, 측대(충대사거리 실측 0.20m), 횡단보도 배치 등을 실측하고 도로의 구조·시설 기준에 관한 규칙과 대조 분석했습니다.",
+        outcome: "현장 실측 데이터를 바탕으로 기하구조 개선 필요 구간을 도출하고, 스마트 교통인프라 도입 시 고려해야 할 물리적 제약을 정량적으로 정리했습니다.",
+        streamlitUrl: "",
+        githubUrl: "",
+        pdfUrl: ""
+      },
+      {
+        id: "proj-06",
+        title: "내덕동 밤고개 '덕벌나눔허브센터' 커뮤니티 거점 재생 제안",
+        category: "도시계획·설계",
+        period: "2026.09",
+        year: "2026",
+        role: "리디자인 캠프 공모전",
+        featured: false,
+        isStreamlit: false,
+        tags: ["도시재생", "Illustrator", "Canva"],
+        summary: "노후 주거지 내 유휴·저이용 공간을 지역 주민 소통 거점으로 재구성한 도시재생 기획안 및 전시 패널 제작.",
+        problem: "청주시 내덕동 밤고개 일대는 노후 주거지 비중이 높고 주민들이 교류할 수 있는 생활 SOC 및 커뮤니티 거점이 부족한 상황입니다.",
+        methodology: "대상지 현황 조사와 주민 수요 분석을 바탕으로 유휴 공간을 복합 커뮤니티 거점('덕벌나눔허브센터')으로 리디자인하고, Illustrator와 Canva를 활용해 전시 패널을 제작했습니다.",
+        outcome: "지역 공동체 활성화와 노후 주거지 환경 개선을 동시에 도모하는 실현 가능한 소규모 도시재생 모델을 제시했습니다.",
+        streamlitUrl: "",
+        githubUrl: "",
+        pdfUrl: ""
+      },
+      {
+        id: "proj-07",
+        title: "2045 수원 도시기본계획 공간구조 및 인구·토지이용 예측",
+        category: "도시계획·설계",
+        period: "2026.05–06",
+        year: "2026",
+        role: "도시계획 프로젝트",
+        featured: false,
+        isStreamlit: false,
+        tags: ["QGIS", "Excel", "공간구조", "인구추계"],
+        summary: "장기 도시기본계획 관점에서 공간구조를 재편하고, 인구 추계 및 토지이용 수요를 정량적으로 예측한 프로젝트.",
+        problem: "저출산·고령화와 수도권 공간 재편 속에서 2045년 목표연도에 부합하는 합리적인 계획인구 설정과 토지이용 배분이 필요합니다.",
+        methodology: "Excel을 활용해 코호트·추세연장 기반의 인구 추계를 수행하고, QGIS로 수원시 생활권별 공간구조와 용도지역별 토지이용 수요를 산정·시각화했습니다.",
+        outcome: "정량적 지표에 근거한 2045 수원시 공간구조 구상안과 단계별 토지이용 관리 방향을 도출했습니다.",
+        streamlitUrl: "",
+        githubUrl: "",
+        pdfUrl: ""
+      },
+      {
+        id: "proj-08",
+        title: "셰일가스 정공 패드(Well-Pad) 인프라의 산림 파편화 및 생태계 서비스 영향 연구",
+        category: "방재·환경·인프라",
+        period: "2026.10–12",
+        year: "2026",
+        role: "학술 연구 제안",
+        featured: false,
+        isStreamlit: false,
+        tags: ["GIS", "경관생태", "환경분석"],
+        summary: "셰일가스 개발 인프라 확장이 산림 경관 파편화와 생태계 서비스 가치에 미치는 공간적 영향을 규명하는 학술 연구 제안.",
+        problem: "에너지 자원 개발을 위한 정공 패드와 진입도로 건설은 산림 내부를 단절시켜 생물다양성과 생태계 서비스 기능을 저하시킵니다.",
+        methodology: "GIS 기반 경관생태 지수(파편화 지표)와 토지피복 변화 분석 프레임워크를 설계하여, 인프라 밀도와 생태계 서비스 변화 간의 상관관계를 검증하는 연구 모형을 제안했습니다.",
+        outcome: "개발 인프라 입지 선정 시 환경적 외부효과를 최소화할 수 있는 공간 분석 기반의 평가 방법론을 체계화했습니다.",
+        streamlitUrl: "",
+        githubUrl: "",
+        pdfUrl: ""
+      },
+      {
+        id: "proj-09",
+        title: "강남구 도시 침수 및 군산시 방재형 도시계획 사례 연구",
+        category: "방재·환경·인프라",
+        period: "2026.08–12",
+        year: "2026",
+        role: "도시방재세미나",
+        featured: false,
+        isStreamlit: false,
+        tags: ["도시방재", "침수분석", "정책연구"],
+        summary: "서울 강남구 침수 취약 요인 분석과 군산시 대상 방재형 도시계획 전략 수립 보고서 작성.",
+        problem: "기후변화로 인한 극한 호우가 빈번해지면서 저지대 도심(강남구)과 해안·하천 인접 도시(군산시)의 침수 피해 위험이 커지고 있습니다.",
+        methodology: "강남구의 지형·불투수면·배수체계 취약 요인을 분석하고, 이를 토대로 군산시에 적용 가능한 방재지구 지정, 저영향개발(LID), 우수저류시설 연계 전략을 수립했습니다.",
+        outcome: "도시 유형별 맞춤형 방재형 도시계획 프레임워크를 도출하여 기후위기 대응형 공간계획 역량을 강화했습니다.",
+        streamlitUrl: "",
+        githubUrl: "",
+        pdfUrl: ""
+      },
+      {
+        id: "proj-10",
+        title: "물방울 전기를 이용한 자동 배수 시스템",
+        category: "방재·환경·인프라",
+        period: "2026.05–06",
+        year: "2026",
+        role: "팀 아이디어톤",
+        featured: false,
+        isStreamlit: false,
+        tags: ["스마트 방재", "인프라 기획"],
+        summary: "집중호우 시 강우 에너지를 활용한 자가작동 자동 배수 시스템 개념 설계 및 도시 방재 적용 방안 제안.",
+        problem: "집중호우로 인한 정전이나 관리 인력 부재 시 기존 전동식 배수·차수 설비가 적시에 작동하지 못해 침수 피해가 확대될 수 있습니다.",
+        methodology: "강우 시 발생하는 물방울의 운동 에너지를 전력으로 변환해 센서와 배수 밸브를 구동하는 자가발전형 자동 배수 시스템 개념을 설계했습니다.",
+        outcome: "외부 전력에 의존하지 않는 친환경·스마트 도시 방재 인프라 아이디어를 구체화했습니다.",
+        streamlitUrl: "",
+        githubUrl: "",
+        pdfUrl: ""
+      },
+      {
+        id: "proj-11",
+        title: "서초구 GPR 지반탐사 기반 싱크홀 예방 시스템 사례 분석",
+        category: "방재·환경·인프라",
+        period: "2026.05–06",
+        year: "2026",
+        role: "도시방재·기반시설",
+        featured: false,
+        isStreamlit: false,
+        tags: ["도시기반시설", "GPR", "안전관리"],
+        summary: "지표투과레이더(GPR)를 활용한 지반침하 사전 탐지 사례와 지자체 기반시설 유지관리 체계 분석.",
+        problem: "노후 상하수관로와 지하 개발 증가로 도심 지반침하(싱크홀) 위험이 높아지고 있어 사후 복구가 아닌 사전 탐지 체계가 필수적입니다.",
+        methodology: "서울 서초구의 GPR 지반탐사 운영 사례, 공동(空洞) 등급별 조치 기준, 지자체 유지관리 거버넌스를 심층 분석했습니다.",
+        outcome: "타 지자체로 확산 가능한 예방 중심의 지하 기반시설 안전관리 모델과 제도적 개선 과제를 도출했습니다.",
+        streamlitUrl: "",
+        githubUrl: "",
+        pdfUrl: ""
+      },
+      {
+        id: "proj-12",
+        title: "오송 화장품 일반산업단지 조성사업 환경영향평가서",
+        category: "방재·환경·인프라",
+        period: "2025.11–12",
+        year: "2025",
+        role: "환경영향평가",
+        featured: false,
+        isStreamlit: false,
+        tags: ["환경영향평가", "QGIS", "공간분석"],
+        summary: "산업단지 개발 사업의 항목별 환경영향을 예측하고 합리적인 저감대책을 수립한 평가서 작성.",
+        problem: "대규모 산업단지 조성 과정에서 발생하는 대기·수질·소음·지형 변화 등의 환경 부하를 사전에 예측하고 최소화해야 합니다.",
+        methodology: "QGIS 공간분석을 통해 사업지구 및 주변 정온시설 현황을 파악하고, 자연생태·대기·수환경 등 항목별 영향 예측 및 저감대책을 체계적으로 작성했습니다.",
+        outcome: "개발과 보전의 균형을 고려한 실무 수준의 환경영향평가서 작성 프로세스를 습득했습니다.",
+        streamlitUrl: "",
+        githubUrl: "",
+        pdfUrl: ""
+      },
+      {
+        id: "proj-13",
+        title: "청주시 수곡동 대상지 현황 분석 (Site Analysis)",
+        category: "도시계획·설계",
+        period: "2025.11–12",
+        year: "2025",
+        role: "기초 도시분석 프로젝트",
+        featured: false,
+        isStreamlit: false,
+        tags: ["QGIS", "AutoCAD", "현장조사"],
+        summary: "대상지의 지형, 토지이용, 교통, 인문사회 현황을 종합 조사하고 공간적 과제를 도출한 기초 분석 프로젝트.",
+        problem: "합리적인 도시계획·설계를 수립하기 위해서는 대상지의 물리적·사회적 맥락을 객관적인 데이터와 현장 답사로 파악하는 과정이 선행되어야 합니다.",
+        methodology: "QGIS와 AutoCAD를 활용해 수곡동 일대의 지형, 건축물 노후도, 도로 위계, 토지이용 현황도를 제작하고 현장 조사를 병행해 SWOT 분석을 수행했습니다.",
+        outcome: "대상지의 핵심 공간 이슈와 잠재력을 명확히 진단하여 후속 도시설계 및 재생 계획의 기초 자료를 완성했습니다.",
+        streamlitUrl: "",
+        githubUrl: "",
+        pdfUrl: ""
+      }
+    ];
+
+    /**
+     * Streamlit Hub default configuration
+     * Users can paste their live *.streamlit.app URLs and preview/open them directly.
+     */
+    const INITIAL_STREAMLIT_APPS = [
+      {
+        id: "st-daejeon-bus",
+        title: "대전 시내버스 실시간 위치·혼잡도 대시보드",
+        desc: "대전광역시 시내버스 실시간 위치 및 혼잡도 데이터를 Python + Streamlit으로 시각화한 웹 애플리케이션",
+        tags: ["Python", "Streamlit", "실시간 API", "교통"],
+        url: ""
+      },
+      {
+        id: "st-seoul-pop",
+        title: "서울시 자치구별 인구밀도 인터랙티브 맵",
+        desc: "서울특별시 자치구별 인구밀도 및 공간 분포를 인터랙티브 지도와 차트로 탐색하는 Streamlit 앱",
+        tags: ["Python", "Streamlit", "pandas", "공간시각화"],
+        url: ""
+      }
+    ];
+
+    // LocalStorage Keys
+    const STORAGE_KEY_PROJECTS = "jt_urban_portfolio_projects_v1";
+    const STORAGE_KEY_STREAMLIT = "jt_urban_portfolio_streamlit_v1";
+
+    // Application State
+    let state = {
+      projects: [],
+      streamlitApps: [],
+      mode: "archive",       // 'archive' | 'submission'
+      category: "전체",
+      year: "전체",
+      search: "",
+      viewType: "grid",      // 'grid' | 'table'
+      activeModalId: null,
+      openEmbeds: {},        // tracks which Streamlit iframe previews are open
+      resetConfirmPending: false
+    };
+
+    // Category Badge Styling Map
+    const CATEGORY_STYLES = {
+      "교통·공간데이터": "bg-teal-50 text-teal-800 border-teal-200",
+      "도시계획·설계": "bg-indigo-50 text-indigo-800 border-indigo-200",
+      "방재·환경·인프라": "bg-amber-50 text-amber-800 border-amber-200"
+    };
+
+    // Initialize Application
+    function init() {
+      try {
+        const savedProjects = localStorage.getItem(STORAGE_KEY_PROJECTS);
+        state.projects = savedProjects ? JSON.parse(savedProjects) : JSON.parse(JSON.stringify(INITIAL_PROJECTS));
+      } catch (e) {
+        state.projects = JSON.parse(JSON.stringify(INITIAL_PROJECTS));
+      }
+
+      try {
+        const savedStreamlit = localStorage.getItem(STORAGE_KEY_STREAMLIT);
+        state.streamlitApps = savedStreamlit ? JSON.parse(savedStreamlit) : JSON.parse(JSON.stringify(INITIAL_STREAMLIT_APPS));
+      } catch (e) {
+        state.streamlitApps = JSON.parse(JSON.stringify(INITIAL_STREAMLIT_APPS));
+      }
+
+      renderAll();
+    }
+
+    function saveProjects() {
+      try {
+        localStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(state.projects));
+      } catch (e) {
+        console.error("Failed to save projects to localStorage:", e);
+      }
+    }
+
+    function saveStreamlitApps() {
+      try {
+        localStorage.setItem(STORAGE_KEY_STREAMLIT, JSON.stringify(state.streamlitApps));
+      } catch (e) {
+        console.error("Failed to save Streamlit apps to localStorage:", e);
+      }
+    }
+
+    // Toast Notification Helper (No alert() used anywhere)
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const bgClass = type === "success" ? "bg-teal-700 text-white" : type === "warn" ? "bg-amber-600 text-white" : "bg-ink text-white";
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium flex items-center gap-2 transition-all duration-300 translate-y-2 opacity-0 ${bgClass}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove("translate-y-2", "opacity-0");
+      });
+
+      setTimeout(() => {
+        toast.classList.add("translate-y-2", "opacity-0");
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    // Mode Switching (Archive vs Submission)
+    function setAppMode(mode) {
+      state.mode = mode;
+      renderAll();
+      if (mode === "submission") {
+        showToast("제출용 핵심 모드: 별표(★) 프로젝트만 표시됩니다.", "success");
+      }
+    }
+
+    function setCategory(cat) {
+      state.category = cat;
+      renderProjects();
+      renderControls();
+    }
+
+    function setYearFilter(yr) {
+      state.year = yr;
+      renderProjects();
+    }
+
+    function handleSearch(val) {
+      state.search = val.trim().toLowerCase();
+      renderProjects();
+    }
+
+    function setViewType(type) {
+      state.viewType = type;
+      renderProjects();
+      renderControls();
+    }
+
+    function resetFilters() {
+      state.category = "전체";
+      state.year = "전체";
+      state.search = "";
+      state.mode = "archive";
+      document.getElementById("search-input").value = "";
+      document.getElementById("year-filter").value = "전체";
+      renderAll();
+    }
+
+    // Toggle Star / Featured Status
+    function toggleFeatured(id, event) {
+      if (event) event.stopPropagation();
+      const proj = state.projects.find(p => p.id === id);
+      if (!proj) return;
+      proj.featured = !proj.featured;
+      saveProjects();
+      renderAll();
+      if (state.activeModalId === id) {
+        updateModalStarButton(proj);
+      }
+      showToast(
+        proj.featured ? "★ 제출용 핵심 프로젝트에 추가되었습니다." : "제출용 핵심 목록에서 제외되었습니다.",
+        proj.featured ? "success" : "info"
+      );
+    }
+
+    // Filter Projects Logic
+    function getFilteredProjects() {
+      return state.projects.filter(p => {
+        if (state.mode === "submission" && !p.featured) return false;
+        if (state.mode === "archive") {
+          if (state.category !== "전체" && p.category !== state.category) return false;
+          if (state.year !== "전체" && !p.period.includes(state.year)) return false;
+          if (state.search) {
+            const haystack = [
+              p.title,
+              p.summary,
+              p.methodology,
+              p.problem,
+              p.role,
+              p.category,
+              ...(p.tags || [])
+            ].join(" ").toLowerCase();
+            if (!haystack.includes(state.search)) return false;
+          }
+        }
+        return true;
+      });
+    }
+
+    // Master Render Function
+    function renderAll() {
+      renderStats();
+      renderControls();
+      renderProjects();
+      renderStreamlitHub();
+    }
+
+    function renderStats() {
+      const total = state.projects.length;
+      const featured = state.projects.filter(p => p.featured).length;
+      document.getElementById("stat-total").textContent = total;
+      document.getElementById("stat-featured").textContent = featured;
+    }
+
+    function renderControls() {
+      // Navbar Mode Buttons
+      const archBtn = document.getElementById("mode-archive-btn");
+      const subBtn = document.getElementById("mode-submission-btn");
+      const subBanner = document.getElementById("submission-banner");
+      const filterControls = document.getElementById("filter-controls");
+      const heading = document.getElementById("archive-heading");
+      const subheading = document.getElementById("archive-subheading");
+
+      if (state.mode === "archive") {
+        archBtn.className = "px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all bg-white text-ink shadow-xs cursor-pointer";
+        subBtn.className = "px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all text-slate-500 hover:text-ink flex items-center gap-1 cursor-pointer";
+        subBanner.classList.add("hidden");
+        filterControls.classList.remove("hidden");
+        heading.textContent = "프로젝트 아카이브";
+        subheading.textContent = "카드를 클릭해 상세 분석 내용을 확인하고, 별표(★)를 눌러 제출용 포트폴리오에 포함할 프로젝트를 선별할 수 있습니다.";
+      } else {
+        archBtn.className = "px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all text-slate-500 hover:text-ink cursor-pointer";
+        subBtn.className = "px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition-all bg-accent text-white shadow-xs flex items-center gap-1 cursor-pointer";
+        subBanner.classList.remove("hidden");
+        filterControls.classList.add("hidden");
+        heading.textContent = "제출용 핵심 프로젝트 (★)";
+        subheading.textContent = "지원 기관(교통공사·철도공사·기술직 등)에 맞춰 선별된 대표 프로젝트 목록입니다.";
+      }
+
+      // Category Tabs
+      document.querySelectorAll(".cat-tab").forEach(btn => {
+        const isActive = btn.dataset.cat === state.category;
+        btn.className = isActive
+          ? "cat-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-ink text-white transition-colors cursor-pointer"
+          : "cat-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors cursor-pointer";
+      });
+
+      // View Type Buttons
+      const gridBtn = document.getElementById("view-grid-btn");
+      const tableBtn = document.getElementById("view-table-btn");
+      gridBtn.className = state.viewType === "grid"
+        ? "px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-ink shadow-2xs cursor-pointer"
+        : "px-2.5 py-1 rounded-md text-xs font-medium text-slate-500 hover:text-ink cursor-pointer";
+      tableBtn.className = state.viewType === "table"
+        ? "px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-ink shadow-2xs cursor-pointer"
+        : "px-2.5 py-1 rounded-md text-xs font-medium text-slate-500 hover:text-ink cursor-pointer";
+    }
+
+    function renderProjects() {
+      const list = getFilteredProjects();
+      document.getElementById("visible-count").textContent = list.length;
+
+      const gridEl = document.getElementById("projects-grid");
+      const tableWrap = document.getElementById("projects-table-wrap");
+      const tableBody = document.getElementById("projects-table-body");
+      const emptyEl = document.getElementById("empty-state");
+
+      if (list.length === 0) {
+        gridEl.classList.add("hidden");
+        tableWrap.classList.add("hidden");
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+
+      emptyEl.classList.add("hidden");
+
+      // In Submission mode, always show cards for crisp PDF layout
+      const effectiveView = state.mode === "submission" ? "grid" : state.viewType;
+
+      if (effectiveView === "grid") {
+        gridEl.classList.remove("hidden");
+        tableWrap.classList.add("hidden");
+
+        gridEl.innerHTML = list.map(p => {
+          const catClass = CATEGORY_STYLES[p.category] || "bg-slate-100 text-slate-700 border-slate-200";
+          const starClass = p.featured
+            ? "text-amber-500 bg-amber-50 border-amber-200"
+            : "text-slate-300 hover:text-amber-400 bg-white border-slate-200";
+          const streamlitBadge = (p.isStreamlit || p.streamlitUrl)
+            ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 font-mono text-[10px] font-medium">⚡ Streamlit</span>`
+            : "";
+
+          return `
+            <article
+              onclick="openDetailModal('${p.id}')"
+              class="print-card group bg-white border border-borderMuted hover:border-accent/60 rounded-2xl p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition-all cursor-pointer"
+            >
+              <div>
+                <!-- Card Top Row -->
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${catClass}">
+                      ${escapeHtml(p.category)}
+                    </span>
+                    <span class="font-mono text-[11px] text-slate-400">${escapeHtml(p.period)}</span>
+                  </div>
+                  <button
+                    onclick="toggleFeatured('${p.id}', event)"
+                    class="no-print w-7 h-7 rounded-lg border flex items-center justify-center text-sm transition-colors cursor-pointer shrink-0 ${starClass}"
+                    title="${p.featured ? '제출용 핵심 해제' : '제출용 핵심으로 지정'}"
+                  >
+                    ${p.featured ? '★' : '☆'}
+                  </button>
+                </div>
+
+                <!-- Title & Role -->
+                <h3 class="text-base font-bold text-ink group-hover:text-accent transition-colors leading-snug">
+                  ${escapeHtml(p.title)}
+                </h3>
+                <div class="mt-1 flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] text-slate-500">${escapeHtml(p.role || '')}</span>
+                  ${streamlitBadge}
+                </div>
+
+                <!-- Summary -->
+                <p class="mt-2.5 text-xs text-slate-600 leading-relaxed line-clamp-2">
+                  ${escapeHtml(p.summary)}
+                </p>
+              </div>
+
+              <!-- Card Footer: Tags & Detail Link -->
+              <div class="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                <div class="flex flex-wrap gap-1">
+                  ${(p.tags || []).slice(0, 4).map(t => `
+                    <span class="px-2 py-0.5 rounded-md bg-slate-50 text-slate-600 border border-slate-200/80 font-mono text-[10px]">
+                      ${escapeHtml(t)}
+                    </span>
+                  `).join("")}
+                </div>
+                <span class="no-print text-[11px] font-semibold text-accent group-hover:translate-x-0.5 transition-transform shrink-0">
+                  상세 보기 →
+                </span>
+              </div>
+            </article>
+          `;
+        }).join("");
+      } else {
+        gridEl.classList.add("hidden");
+        tableWrap.classList.remove("hidden");
+
+        tableBody.innerHTML = list.map(p => {
+          const catClass = CATEGORY_STYLES[p.category] || "bg-slate-100 text-slate-700 border-slate-200";
+          return `
+            <tr onclick="openDetailModal('${p.id}')" class="hover:bg-slate-50/80 transition-colors cursor-pointer">
+              <td class="py-3.5 px-4 text-center">
+                <button
+                  onclick="toggleFeatured('${p.id}', event)"
+                  class="text-base cursor-pointer ${p.featured ? 'text-amber-500' : 'text-slate-300 hover:text-amber-400'}"
+                  title="핵심 제출작 토글"
+                >
+                  ${p.featured ? '★' : '☆'}
+                </button>
+              </td>
+              <td class="py-3.5 px-4 font-mono text-[11px] text-slate-500 whitespace-nowrap">${escapeHtml(p.period)}</td>
+              <td class="py-3.5 px-4 whitespace-nowrap">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${catClass}">
+                  ${escapeHtml(p.category)}
+                </span>
+              </td>
+              <td class="py-3.5 px-4">
+                <div class="font-bold text-ink text-xs sm:text-sm">${escapeHtml(p.title)}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5 line-clamp-2">${escapeHtml(p.summary)}</div>
+              </td>
+              <td class="py-3.5 px-4">
+                <div class="flex flex-wrap gap-1">
+                  ${(p.tags || []).map(t => `<span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-mono text-[10px]">${escapeHtml(t)}</span>`).join("")}
+                </div>
+              </td>
+              <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                <span class="text-xs font-semibold text-accent">상세 →</span>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+    }
+
+    // Render Streamlit Live Apps Hub
+    function renderStreamlitHub() {
+      const container = document.getElementById("streamlit-cards-container");
+      container.innerHTML = state.streamlitApps.map(app => {
+        const hasUrl = Boolean(app.url && app.url.trim());
+        const isEmbedded = Boolean(state.openEmbeds[app.id]);
+
+        return `
+          <div class="print-card bg-white border border-borderMuted rounded-2xl p-5 shadow-2xs flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-mono text-[11px] font-semibold">
+                  <span>⚡</span> Streamlit App
+                </span>
+                <span class="text-[11px] font-mono ${hasUrl ? 'text-teal-600' : 'text-slate-400'}">
+                  ${hasUrl ? '● URL 연동됨' : '○ URL 입력 대기'}
+                </span>
+              </div>
+              <h3 class="text-base font-bold text-ink">${escapeHtml(app.title)}</h3>
+              <p class="text-xs text-slate-600 mt-1 leading-relaxed">${escapeHtml(app.desc)}</p>
+              <div class="flex flex-wrap gap-1.5 mt-3">
+                ${app.tags.map(t => `<span class="px-2 py-0.5 rounded-md bg-slate-50 text-slate-600 border border-slate-200 font-mono text-[10px]">${escapeHtml(t)}</span>`).join("")}
+              </div>
+            </div>
+
+            <!-- Interactive URL Input & Actions -->
+            <div class="no-print space-y-2.5 pt-3 border-t border-slate-100">
+              <div class="flex gap-2">
+                <input
+                  id="st-input-${app.id}"
+                  type="url"
+                  value="${escapeHtml(app.url || '')}"
+                  placeholder="https://your-app.streamlit.app 주소 붙여넣기"
+                  class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-mono focus:outline-none focus:border-accent"
+                />
+                <button
+                  onclick="saveStreamlitUrl('${app.id}')"
+                  class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors cursor-pointer shrink-0"
+                >
+                  저장
+                </button>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  onclick="toggleStreamlitEmbed('${app.id}')"
+                  class="px-3 py-1.5 rounded-lg border text-xs font-semibold transition-colors cursor-pointer ${hasUrl ? 'border-teal-200 bg-teal-50 text-teal-800 hover:bg-teal-100' : 'border-slate-200 bg-slate-50 text-slate-400 cursor-not-allowed'}"
+                >
+                  ${isEmbedded ? '미리보기 닫기' : '페이지 내 미리보기 (Embed)'}
+                </button>
+                <a
+                  href="${hasUrl ? escapeHtml(app.url) : '#'}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onclick="${hasUrl ? '' : 'event.preventDefault(); showToast(\'먼저 Streamlit 앱 URL을 입력하고 저장해 주세요.\', \'warn\');'}"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${hasUrl ? 'bg-ink text-white hover:bg-accent' : 'bg-slate-200 text-slate-500'}"
+                >
+                  새 탭으로 열기 ↗
+                </a>
+              </div>
+
+              ${isEmbedded && hasUrl ? `
+                <div class="mt-3 rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+                  <iframe
+                    src="${escapeHtml(app.url)}?embed=true"
+                    class="w-full h-80 border-0"
+                    title="${escapeHtml(app.title)}"
+                    loading="lazy"
+                  ></iframe>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function saveStreamlitUrl(appId) {
+      const input = document.getElementById(`st-input-${appId}`);
+      const app = state.streamlitApps.find(a => a.id === appId);
+      if (!app || !input) return;
+      app.url = input.value.trim();
+      saveStreamlitApps();
+      renderStreamlitHub();
+      showToast(app.url ? "Streamlit URL이 저장되었습니다." : "URL이 비워졌습니다.", "success");
+    }
+
+    function toggleStreamlitEmbed(appId) {
+      const app = state.streamlitApps.find(a => a.id === appId);
+      if (!app || !app.url) {
+        showToast("먼저 Streamlit 앱 URL을 입력하고 저장해 주세요.", "warn");
+        return;
+      }
+      state.openEmbeds[appId] = !state.openEmbeds[appId];
+      renderStreamlitHub();
+    }
+
+    // Project Detail Modal
+    function openDetailModal(id) {
+      const p = state.projects.find(item => item.id === id);
+      if (!p) return;
+      state.activeModalId = id;
+
+      document.getElementById("modal-category").textContent = p.category;
+      document.getElementById("modal-period").textContent = p.period;
+      document.getElementById("modal-role").textContent = p.role ? `· ${p.role}` : "";
+      document.getElementById("modal-title").textContent = p.title;
+      document.getElementById("modal-problem").textContent = p.problem || "상세 문제 정의 내용이 등록되어 있지 않습니다.";
+      document.getElementById("modal-methodology").textContent = p.methodology || "상세 분석 방법 내용이 등록되어 있지 않습니다.";
+      document.getElementById("modal-outcome").textContent = p.outcome || "상세 결과 및 시사점 내용이 등록되어 있지 않습니다.";
+
+      document.getElementById("modal-tags").innerHTML = (p.tags || []).map(t =>
+        `<span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 font-mono text-xs">${escapeHtml(t)}</span>`
+      ).join("");
+
+      // External Links
+      const linksHtml = [
+        renderLinkChip("⚡ Streamlit Live App", p.streamlitUrl),
+        renderLinkChip("GitHub Repository", p.githubUrl),
+        renderLinkChip("보고서 PDF", p.pdfUrl)
+      ].join("");
+      document.getElementById("modal-links").innerHTML = linksHtml;
+
+      updateModalStarButton(p);
+
+      const modal = document.getElementById("detail-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    }
+
+    function renderLinkChip(label, url) {
+      if (url && url.trim()) {
+        return `
+          <a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"
+             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 text-xs font-semibold transition-colors">
+            <span>${label}</span>
+            <span>↗</span>
+          </a>
+        `;
+      }
+      return `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 text-slate-400 border border-dashed border-slate-200 text-xs">
+          <span>${label}</span>
+          <span class="text-[10px]">(링크 미등록)</span>
+        </span>
+      `;
+    }
+
+    function updateModalStarButton(p) {
+      const btn = document.getElementById("modal-star-btn");
+      btn.onclick = () => toggleFeatured(p.id);
+      if (p.featured) {
+        btn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100 transition-colors cursor-pointer";
+        btn.innerHTML = "<span>★</span><span>제출용 핵심 선택됨</span>";
+      } else {
+        btn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border bg-white text-slate-600 border-slate-200 hover:bg-slate-50 transition-colors cursor-pointer";
+        btn.innerHTML = "<span>☆</span><span>제출용 핵심에 추가</span>";
+      }
+    }
+
+    function closeDetailModal(event) {
+      if (event && event.target !== event.currentTarget) return;
+      const modal = document.getElementById("detail-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.body.style.overflow = "";
+      state.activeModalId = null;
+    }
+
+    // Archive Management Modal (+ Add Project & Export JSON)
+    function openManageModal() {
+      state.resetConfirmPending = false;
+      const resetBtn = document.getElementById("reset-data-btn");
+      resetBtn.textContent = "초기 데이터로 복원";
+      const modal = document.getElementById("manage-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeManageModal(event) {
+      if (event && event.target !== event.currentTarget) return;
+      const modal = document.getElementById("manage-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.body.style.overflow = "";
+    }
+
+    function handleAddProject(event) {
+      event.preventDefault();
+      const form = event.target;
+      const formData = new FormData(form);
+      const period = String(formData.get("period") || "").trim();
+      const yearMatch = period.match(/20\d{2}/);
+      const tagsRaw = String(formData.get("tags") || "");
+      const tags = tagsRaw.split(",").map(s => s.trim()).filter(Boolean);
+      const streamlitUrl = String(formData.get("streamlitUrl") || "").trim();
+
+      const newProj = {
+        id: "proj-" + Date.now(),
+        title: String(formData.get("title") || "").trim(),
+        category: String(formData.get("category") || "교통·공간데이터"),
+        period: period,
+        year: yearMatch ? yearMatch[0] : "2026",
+        role: String(formData.get("role") || "").trim(),
+        featured: Boolean(formData.get("featured")),
+        isStreamlit: Boolean(streamlitUrl),
+        tags: tags.length ? tags : ["도시공학"],
+        summary: String(formData.get("summary") || "").trim(),
+        problem: String(formData.get("problem") || "").trim(),
+        methodology: String(formData.get("methodology") || "").trim(),
+        outcome: String(formData.get("outcome") || "").trim(),
+        streamlitUrl: streamlitUrl,
+        githubUrl: String(formData.get("githubUrl") || "").trim(),
+        pdfUrl: ""
+      };
+
+      state.projects.unshift(newProj);
+      saveProjects();
+      renderAll();
+      form.reset();
+      closeManageModal();
+      showToast("새 프로젝트가 아카이브에 추가되었습니다!", "success");
+    }
+
+    // Copy JSON to Clipboard using execCommand('copy') for iframe compatibility
+    function copyProjectsJSON() {
+      const jsonStr = JSON.stringify(state.projects, null, 2);
+      const textarea = document.createElement("textarea");
+      textarea.value = jsonStr;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast("전체 프로젝트 JSON이 복사되었습니다! index.html의 INITIAL_PROJECTS에 붙여넣으세요.", "success");
+      } catch (err) {
+        showToast("복사에 실패했습니다. 브라우저 권한을 확인해 주세요.", "warn");
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    // Two-click inline reset confirmation (No confirm() dialog)
+    function handleResetData() {
+      const btn = document.getElementById("reset-data-btn");
+      if (!state.resetConfirmPending) {
+        state.resetConfirmPending = true;
+        btn.textContent = "정말 초기화할까요? (다시 클릭)";
+        showToast("초기화하려면 버튼을 한 번 더 클릭하세요.", "warn");
+        return;
+      }
+      localStorage.removeItem(STORAGE_KEY_PROJECTS);
+      localStorage.removeItem(STORAGE_KEY_STREAMLIT);
+      state.projects = JSON.parse(JSON.stringify(INITIAL_PROJECTS));
+      state.streamlitApps = JSON.parse(JSON.stringify(INITIAL_STREAMLIT_APPS));
+      state.resetConfirmPending = false;
+      btn.textContent = "초기 데이터로 복원";
+      renderAll();
+      closeManageModal();
+      showToast("초기 13개 프로젝트 데이터로 복원되었습니다.", "info");
+    }
+
+    // Print / Save as Submission PDF
+    function handlePrintPDF() {
+      window.print();
+    }
+
+    // Escape HTML helper for safe rendering
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Close modals on Escape key
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeDetailModal();
+        closeManageModal();
+      }
+    });
+
+    // Boot
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
